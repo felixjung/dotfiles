@@ -181,6 +181,8 @@ packages:
       platform: [darwin]
     - name: "claude-code"
       platform: [darwin]
+    - name: "terminal-browser"
+      platform: [darwin]
     # Docker Sandboxes: microVMs for running agents (see pisbx).
     - name: "docker/tap/sbx"
       platform: [darwin]
