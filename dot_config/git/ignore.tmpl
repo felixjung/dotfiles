@@ -56,3 +56,12 @@
 
 # Worktrunk project config
 .config/wt.toml
+
+{{ if eq .machine_type "work" -}}
+# Eclipse / Buildship
+.classpath
+.factorypath
+.project
+.settings/
+bin/
+{{ end -}}
