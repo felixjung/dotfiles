@@ -1,0 +1,5 @@
+# Child shells inherit ZDOTDIR and therefore skip ~/.zshenv. Load the same
+# managed environment in both cases, including mise's noninteractive setup.
+if [[ -r "$HOME/.zshenv" ]]; then
+  source "$HOME/.zshenv"
+fi

@@ -14,3 +14,9 @@ export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
 # Shims also resolve project tools in noninteractive shells.
 export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$HOME/.local/share/go/bin:$PATH"
+
+# Agent commands can cd into a project after shell startup. Native activation
+# refreshes both PATH and JAVA_HOME on cd. Interactive shells activate in .zshrc.
+if [[ ! -o interactive ]] && command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi

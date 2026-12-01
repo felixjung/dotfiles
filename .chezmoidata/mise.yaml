@@ -1,6 +1,8 @@
 mise:
   # Exact host defaults; project .tool-versions files override these.
   tools:
+    # Java 21 for services; Java 25 is available separately for JDTLS.
+    java: ["temurin-21.0.13.1+2.0.LTS", "temurin-25.0.5.1+2.0.LTS"]
     node: "26.13.1"
     go: "1.27.4"
     ruby: "4.0.9"
