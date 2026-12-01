@@ -7,3 +7,6 @@ vim.g.maplocalleader = ","
 
 vim.opt.relativenumber = false
 vim.g.lazyvim_picker = "fzf"
+
+-- Allow trusted project-local config (.nvim.lua); Neovim prompts before running it
+vim.o.exrc = true
