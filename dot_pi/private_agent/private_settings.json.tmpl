@@ -1,5 +1,5 @@
 {
-  "defaultModel": {{ if eq .machine_type "work" }}"gpt-6.1-sol"{{ else }}"gpt-6.1-sol"{{ end }},
+  "defaultModel": {{ if eq .machine_type "work" }}"gpt-6.2-sol"{{ else }}"gpt-6.1-sol"{{ end }},
   "defaultProvider": {{ if eq .machine_type "work" }}"github-copilot"{{ else }}"openai"{{ end }},
   "defaultThinkingLevel": {{ if eq .machine_type "work" }}"medium"{{ else }}"high"{{ end }},
   "defaultTools": [
@@ -14,8 +14,8 @@
     "ollama/qwen3-coder:30b",
     "github-copilot/claude-opus-5.5",
     "github-copilot/claude-sonnet-5.5",
-    "github-copilot/gpt-6-astra",
-    "github-copilot/gpt-6.1-sol",
+    "github-copilot/gpt-6.2-astra",
+    "github-copilot/gpt-6.2-sol",
     "github-copilot/gpt-6-luna",
     "cursor/claude-fable-5@1m",
     "cursor/claude-opus-5-5@300k",
@@ -105,13 +105,13 @@
           "thinking": "medium"{{ end }}
         },
         "worker": {
-          "model": "github-copilot/gpt-6.1-sol"
+          "model": "github-copilot/gpt-6.2-sol"
         },
         "reviewer": {
-          "model": "github-copilot/gpt-6.1-sol"
+          "model": "github-copilot/gpt-6.2-sol"
         },
         "oracle": {
-          "model": "github-copilot/gpt-6-astra"{{ if eq .machine_type "work" }},
+          "model": "github-copilot/gpt-6.2-astra"{{ if eq .machine_type "work" }},
           "thinking": "high"{{ end }}
         }
       },
