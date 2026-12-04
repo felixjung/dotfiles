@@ -35,6 +35,8 @@ permissions:
     allow:
       # Not covered by the balanced policy. mise checks for its own updates.
       - mise.en.dev
+      # Java release metadata used by mise's built-in Java installer.
+      - mise-java.jdx.dev:443
 {{- if eq .machine_type "work" }}
       # pi-cursor-sdk.
       - api.cursor.com
