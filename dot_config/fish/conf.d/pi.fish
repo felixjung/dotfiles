@@ -74,13 +74,13 @@ function pisbx -d "run pi in a Docker sandbox for a worktree"
 
     # Plannotator's review UI is served by pi inside the VM. Forward the
     # sandbox's port block under the same numbers, so the localhost URL pi shows
-    # opens here. sbx keeps forwarded ports with the sandbox, which the exec
-    # above started, so its listing is complete.
+    # opens here. sbx keeps published ports with the sandbox and lists them
+    # even while stopped, when their bindings are inactive.
     set -l ports (__pisbx_port_block $sandbox); or return
-    set -l forwarded (sbx ports $sandbox --json | jq -r '.[].host_port')
+    set -l forwarded (sbx port ls $sandbox --json | jq -r '.[].host_port')
     for port in $ports
         contains -- $port $forwarded
-        or sbx ports $sandbox --publish $port:$port >/dev/null
+        or sbx port publish $sandbox $port:$port >/dev/null
         or return
     end
     set -a env_args --env PLANNOTATOR_PORT=$ports[1]-$ports[-1]
@@ -104,9 +104,9 @@ end
 
 # __pisbx_port_block SANDBOX prints the 4 host ports reserved for SANDBOX's
 # Plannotator sessions (several can run at once, e.g. from subagents),
-# reserving a free block first. Reservations live in a file because sbx lists no
-# ports for stopped sandboxes, and a stopped sandbox whose port was taken in the
-# meantime fails to start.
+# reserving a free block first. Reservations keep blocks assigned to stopped
+# sandboxes from being reused: their host ports are not bound, but sbx will
+# bind them again when the sandbox starts.
 function __pisbx_port_block -a sandbox
     set -l file ~/.local/state/pisbx/ports
     mkdir -p (path dirname $file)
