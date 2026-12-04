@@ -38,6 +38,8 @@ permissions:
       # Java release metadata used by mise's built-in Java installer.
       - mise-java.jdx.dev:443
 {{- if eq .machine_type "work" }}
+      # Confluent's Maven repository for the Kafka serializers.
+      - packages.confluent.io:443
       # pi-cursor-sdk.
       - api.cursor.com
       # The remote MCP servers in pi's mcp.json, and Honeycomb's OAuth token
@@ -61,6 +63,7 @@ environment:
     PLANNOTATOR_AGENT_TOOL: "1"
 {{- if eq .machine_type "work" }}
     GOPRIVATE: "github.com/sumup/*"
+    GITHUB_ACTOR: "felixjung"
     # Route Cursor operations and delegation through Pi.
     PI_CURSOR_NATIVE_TOOLS: "0"
     PI_CURSOR_EXPOSE_BUILTIN_TOOLS: "1"
@@ -136,6 +139,22 @@ setup:
       description: Put mise's shims on the PATH of every shell, including pi's non-interactive bash tool
     - command: |
         set -eu
+        # mise JDKs have their own CA bundle, without the sandbox proxy CA.
+        # Preserve proxy options and any explicit trust-store selection.
+        grep -qF '# pisbx Java trust store' /etc/sandbox-persistent.sh ||
+          cat >> /etc/sandbox-persistent.sh <<'EOF'
+        # pisbx Java trust store
+        if [ -r /etc/ssl/certs/java/cacerts ]; then
+          case "${JAVA_TOOL_OPTIONS:-} ${JDK_JAVA_OPTIONS:-} ${_JAVA_OPTIONS:-}" in
+            *-Djavax.net.ssl.trustStore=*) ;;
+            *) export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts" ;;
+          esac
+        fi
+        EOF
+      user: "0"
+      description: Trust the sandbox proxy CA in Java processes
+    - command: |
+        set -eu
         git config --global user.name {{ .full_name | quote }}
         git config --global user.email {{ .email | quote }}
         # Private repos go over SSH with the forwarded agent key.
@@ -170,7 +189,7 @@ setup:
         grep -qF '@sumup:registry' ~/.npmrc ||
           echo '@sumup:registry=https://npm.pkg.github.com/' >> ~/.npmrc
         grep -qF '//npm.pkg.github.com/:_authToken' ~/.npmrc ||
-          echo '//npm.pkg.github.com/:_authToken=${SUMUP_GITHUB_NPM_REGISTRY}' >> ~/.npmrc
+          echo '//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}' >> ~/.npmrc
       user: "1000"
       description: Configure npm registry auth with sbx placeholders
 {{- end }}

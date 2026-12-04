@@ -68,7 +68,7 @@ fi
 source "$XDG_CONFIG_HOME/op/plugins.sh"
 
 # JavaScript
-export SUMUP_GITHUB_NPM_REGISTRY="op://SumUp/NPM Registry GitHub Personal Access Token/token"
+export GITHUB_PACKAGES_TOKEN="op://SumUp/NPM Registry GitHub Personal Access Token/token"
 export NPM_ACCESS_TOKEN="op://SumUp/npm Access Token/token"
 
 alias npm="op run -- npm"
