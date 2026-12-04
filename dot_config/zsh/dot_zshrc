@@ -20,7 +20,7 @@ zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 # Would you like to use another custom folder than $ZSH/custom?
 # ZSH_CUSTOM=/path/to/new-custom-folder
 
-plugins=(git jump kubectl)
+plugins=(git jump kubectl fzf)
 
 source $ZSH/oh-my-zsh.sh
 

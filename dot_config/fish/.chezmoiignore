@@ -8,6 +8,8 @@ functions/*
 !functions/agent_ssh_agent.fish
 !functions/gtest.fish
 !functions/wt.fish
+!functions/fzf_pattern_complete.fish
+!functions/magic_parent_dot.fish
 
 # Written by fish itself during the 4.3 theme/keybinding migration; the files
 # say "don't edit this file".
