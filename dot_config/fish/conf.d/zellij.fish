@@ -2,6 +2,7 @@
 # Inert by default — opt in with: set -Ux ZELLIJ_AUTO_ATTACH 1
 # Guards against nesting inside an existing Zellij or tmux session.
 if status is-interactive
+    and command -q zellij
     and set -q ZELLIJ_AUTO_ATTACH
     and not set -q ZELLIJ
     and not set -q TMUX

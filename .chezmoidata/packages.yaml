@@ -40,9 +40,6 @@ packages:
       profiles: [full, remote]
     - name: "gzip"
       platform: [darwin]
-    - name: "highlight"
-      platform: [darwin]
-    # Required by the zellij tab-naming scripts (dot_config/zellij/scripts).
     - name: "jq"
       platform: [darwin, linux]
       profiles: [full, remote]
@@ -75,16 +72,14 @@ packages:
     - name: "starship"
       platform: [darwin, linux]
       profiles: [full, remote]
-    - name: "tmux"
-      platform: [darwin, linux]
-    - name: "zellij"
-      platform: [darwin, linux]
     - name: "herdr"
       platform: [darwin, linux]
 
     - name: "neovim"
       platform: [darwin, linux]
       profiles: [full, remote]
+    - name: "nnn"
+      platform: [darwin, linux]
     - name: "stylua"
       platform: [darwin, linux]
       profiles: [full, remote]
@@ -138,6 +133,12 @@ packages:
       platform: [darwin, linux]
 
     - name: "colima"
+      platform: [darwin, linux]
+    - name: "hashicorp/tap/packer"
+      platform: [darwin, linux]
+    - name: "hashicorp/tap/terraform-ls"
+      platform: [darwin, linux]
+    - name: "opentofu"
       platform: [darwin, linux]
     - name: "docker"
       platform: [darwin]
@@ -210,8 +211,6 @@ packages:
       platform: [darwin]
     - name: "raycast"
       platform: [darwin]
-    - name: "wezterm@nightly"
-      platform: [darwin]
     - name: "arc"
       platform: [darwin]
     - name: "jordanbaird-ice"
@@ -241,6 +240,9 @@ packages:
       platform: [darwin]
       context: [work]
     - name: "slack"
+      platform: [darwin]
+      context: [work]
+    - name: "notion"
       platform: [darwin]
       context: [work]
 
