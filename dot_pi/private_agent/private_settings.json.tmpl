@@ -1,6 +1,12 @@
 {{- $remote := eq (get . "profile" | default "full") "remote" -}}
+{{- $openaiSol := "gpt-6.1-sol" -}}
+{{- $openaiAstra := "gpt-6-astra" -}}
+{{- if ne .machine_type "work" -}}
+{{- $openaiSol = "gpt-6.2-sol" -}}
+{{- $openaiAstra = "gpt-6.2-astra" -}}
+{{- end -}}
 {
-  "defaultModel": {{ if eq .machine_type "work" }}"gpt-6.2-sol"{{ else }}"gpt-6.1-sol"{{ end }},
+  "defaultModel": "gpt-6.2-sol",
   "defaultProvider": {{ if eq .machine_type "work" }}"github-copilot"{{ else }}"openai"{{ end }},
   "defaultThinkingLevel": {{ if eq .machine_type "work" }}"medium"{{ else }}"high"{{ end }},
   "defaultTools": [
@@ -29,11 +35,8 @@
     "cursor/auto-smart"
 {{- else }}
     "openai/gpt-6-luna",
-    "openai/gpt-6.1-sol",
-    "openai/gpt-6-astra",
-    "openai-codex/gpt-6-luna",
-    "openai-codex/gpt-6.1-sol",
-    "openai-codex/gpt-6-astra"
+    "openai/{{ $openaiSol }}",
+    "openai/{{ $openaiAstra }}"
 {{- end }}
   ],
   "modelThinkingLevels": {
@@ -148,18 +151,18 @@
           "model": "openai/gpt-6-luna"
         },
         "evidence-auditor": {
-          "model": "openai/gpt-6-astra"
+          "model": "openai/{{ $openaiAstra }}"
         },
         "worker": {
-          "model": "openai/gpt-6.1-sol"
+          "model": "openai/{{ $openaiSol }}"
         },
         "reviewer": {
-          "model": "openai/gpt-6.1-sol"
+          "model": "openai/{{ $openaiSol }}"
         },
         "oracle": {
-          "model": "openai/gpt-6-astra"
+          "model": "openai/{{ $openaiAstra }}"
         }
-      },
+      }{{ if eq .machine_type "work" }},
       "openai-codex": {
         "scout": {
           "model": "openai-codex/gpt-6-luna"
@@ -180,6 +183,7 @@
           "model": "openai-codex/gpt-6-astra"
         }
       }
+{{- end }}
     }
   },
   "lastChangelogVersion": "1.4.0",
