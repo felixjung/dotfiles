@@ -139,6 +139,8 @@ packages:
 
     - name: "colima"
       platform: [darwin, linux]
+    - name: "docker"
+      platform: [darwin]
     - name: "docker-compose"
       platform: [darwin, linux]
       profiles: [full, remote]
