@@ -2,6 +2,10 @@
 {{ $full_name := promptString "Full name" -}}
 {{ $dev_folder := promptString "Dev Folder" -}}
 {{ $machine_type := promptString "Machine Type (work/personal)" -}}
+{{ $profile := promptStringOnce . "profile" "Installation profile (full/remote; blank means full)" -}}
+{{ $profile = $profile | default "full" -}}
+{{ if not (has $profile (list "full" "remote")) }}{{ fail "profile must be full or remote" }}{{ end -}}
+{{ if and (eq $profile "remote") (ne .chezmoi.os "linux") }}{{ fail "remote profile requires Linux" }}{{ end -}}
 {{ $signing_key := promptStringOnce . "signing_key" "SSH signing key for commit signing (blank to disable)" -}}
 
 git:
@@ -12,6 +16,7 @@ data:
     full_name: {{ $full_name | quote }}
     dev_folder: {{ $dev_folder | quote }}
     machine_type: {{ $machine_type | quote }}
+    profile: {{ $profile | quote }}
     signing_key: {{ $signing_key | quote }}
 
 # Externals are upstream dependencies: keep them out of the per-file output of

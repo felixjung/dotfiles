@@ -1,3 +1,4 @@
+{{- $remote := eq (get . "profile" | default "full") "remote" -}}
 # Share Go's module cache and installed commands across compiler versions.
 [env]
 GOPATH = {{ joinPath .chezmoi.homeDir ".local/share/go" | quote }}
@@ -6,12 +7,21 @@ GOBIN = {{ joinPath .chezmoi.homeDir ".local/share/go/bin" | quote }}
 # Personal defaults. Repositories can keep their existing .tool-versions.
 [tools]
 {{ range $tool, $version := .mise.tools -}}
+{{ if or (not $remote) (has $tool $.mise.remote.tools) -}}
+{{ if and $remote (eq $tool "java") -}}
+{{ $editor := list -}}
+{{ range $v := $version -}}{{ if hasPrefix "temurin-25." $v -}}{{ $editor = append $editor $v -}}{{ end -}}{{ end -}}
+{{ $version = $editor -}}
+{{ end -}}
 {{ $tool | quote }} = {{ if kindIs "slice" $version }}{{ $version | toJson }}{{ else }}{{ $version | quote }}{{ end }}
+{{ end -}}
 {{ end }}
 # Install CLIs independently of individual Node versions. Keep npm's existing
 # lifecycle-script behavior (for example, Mermaid's Puppeteer installation).
 {{ range $package, $version := .mise.npm -}}
+{{ if or (not $remote) (has $package $.mise.remote.npm) -}}
 {{ printf "npm:%s" $package | quote }} = { version = {{ $version | quote }}, allow_builds = true }
+{{ end -}}
 {{ end }}
 [settings.npm]
 package_manager = "npm"

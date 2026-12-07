@@ -1,8 +1,13 @@
+{{ if eq (get . "profile" | default "full") "remote" -}}
+alias top-cpu='top -b -n 1 -o %CPU'
+{{ else -}}
 alias top-cpu='top -n 10 -o cpu -O time -stats pid,command,cpu,cpu_me,time,threads,ports'
+{{ end -}}
 alias ls='eza'
 alias ll='ls -l'
 alias tree='ls --tree --level 2'
 
+{{ if not (eq (get . "profile" | default "full") "remote") -}}
 # Tmux
 alias tmuxa='tmux attach-session -t '
 alias tmuxl='tmux list-sessions'
@@ -15,6 +20,7 @@ abbr -a zj zellij
 # Hand a tab whose name was pinned (by wald, or Ctrl+t r) back to $PWD tracking.
 abbr -a ztab-unpin '~/.config/zellij/scripts/zellij-tab-unpin'
 
+{{ end -}}
 # Fish
 abbr -a fish-reload-config 'source ~/.config/fish/**/*.fish'
 

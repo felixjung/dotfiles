@@ -1,4 +1,4 @@
-{{ if eq .machine_type "work" -}}
+{{ if and (eq .machine_type "work") (ne (get . "profile" | default "full") "remote") -}}
 #!/usr/bin/env bash
 set -euo pipefail
 

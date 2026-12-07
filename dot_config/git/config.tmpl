@@ -1,9 +1,11 @@
 [include]
     path = ~/.config/git/delta/catppuccin.gitconfig
+{{ if not (eq (get . "profile" | default "full") "remote") -}}
 [url "ssh://git@github.com/"]
 	insteadOf = https://github.com/
 [credential "ssh://git@github.com/"]
 	helper = /usr/bin/env gh auth git-credential
+{{ end -}}
 [credential "https://github.com"]
 	helper = /usr/bin/env gh auth git-credential
 [credential "https://gist.github.com"]

@@ -1,0 +1,33 @@
+{{ if and (eq .chezmoi.os "linux") (eq (get . "profile" | default "full") "remote") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+# Rerun when shared pins or configured Fish plugins change.
+# mise: {{ includeTemplate "dot_config/mise/config.toml.tmpl" . | sha256sum }}
+# fish: {{ include "dot_config/fish/fish_plugins" | sha256sum }}
+cd "$HOME"
+mise install
+mise reshim
+export PATH="$(mise where node@{{ .mise.tools.node }})/bin:$PATH"
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+if ! command -v pi >/dev/null 2>&1; then
+    curl -fsSL https://pi.dev/install.sh -o "$scratch/pi.sh"
+    sh "$scratch/pi.sh"
+fi
+if ! command -v plannotator >/dev/null 2>&1; then
+    curl -fsSL https://plannotator.ai/install.sh -o "$scratch/plannotator.sh"
+    bash "$scratch/plannotator.sh" --non-interactive --no-extras
+fi
+if ! fish -c 'type -q fisher'; then
+    curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish -o "$scratch/fisher.fish"
+    fish -c 'source "$argv[1]"; fisher update' "$scratch/fisher.fish"
+fi
+if ! command -v rex >/dev/null 2>&1; then
+    curl -fsSL https://pkgs.superlogical.com/rex/install.sh -o "$scratch/rex.sh"
+    sh "$scratch/rex.sh" --channel preview --tarball
+fi
+rex config check "$HOME/.config/rex/init.lua"
+rex skill setup --session-naming
+printf '%s\n' 'Remote tools installed. Complete dedicated gh/Pi authentication and Inbox setup; see docs/remote-development.md in the source checkout.'
+{{ end -}}

@@ -1,5 +1,9 @@
+{{ if not (eq (get . "profile" | default "full") "remote") -}}
 //registry.npmjs.org/:_authToken=${NPM_ACCESS_TOKEN}
+{{ end -}}
 {{ if eq .machine_type "work" }}
 @sumup:registry=https://npm.pkg.github.com/
+{{ if not (eq (get . "profile" | default "full") "remote") -}}
 //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
+{{ end -}}
 {{ end -}}

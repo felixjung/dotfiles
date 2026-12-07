@@ -10,7 +10,12 @@ function auto_source --on-event fish_prompt -d 'auto source config.fish if gets 
     set -l fish_config_file $__fish_config_dir/config.fish
     test -f $fish_config_file; or return
 
-    set -l fish_config_time_new (date -r $fish_config_file)
+    set -l fish_config_time_new
+    if test (uname) = Linux
+        set fish_config_time_new (stat -c %Y -- $fish_config_file)
+    else
+        set fish_config_time_new (date -r $fish_config_file)
+    end
     if ! set -q FISH_CONFIG_TIME
         set -g FISH_CONFIG_TIME $fish_config_time_new
     else

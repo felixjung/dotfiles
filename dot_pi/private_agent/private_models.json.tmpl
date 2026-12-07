@@ -1,6 +1,6 @@
 {
   "providers": {
-{{- if eq .machine_type "work" }}
+{{- if and (eq .machine_type "work") (not (eq (get . "profile" | default "full") "remote")) }}
     "ollama": {
       "api": "openai-completions",
       "apiKey": "ollama",

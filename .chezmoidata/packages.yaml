@@ -19,6 +19,7 @@ packages:
       platform: [darwin]
     - name: "bat"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "dasel"
       platform: [darwin]
     - name: "btop"
@@ -29,12 +30,14 @@ packages:
       platform: [darwin]
     - name: "eza"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "grep"
       platform: [darwin]
     - name: "ast-grep"
       platform: [darwin]
     - name: "ripgrep"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "gzip"
       platform: [darwin]
     - name: "highlight"
@@ -42,6 +45,7 @@ packages:
     # Required by the zellij tab-naming scripts (dot_config/zellij/scripts).
     - name: "jq"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "gnu-sed"
       platform: [darwin]
     - name: "up"
@@ -50,13 +54,16 @@ packages:
       platform: [darwin]
     - name: "delta"
       platform: [linux]
+      profiles: [full, remote]
     - name: "difftastic"
       platform: [darwin]
     - name: "fzf"
       platform: [darwin, linux]
+      profiles: [full, remote]
     # Smarter cd; the fish integration lives in dot_config/fish/conf.d/z.fish.
     - name: "zoxide"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "mas"
       platform: [darwin]
 
@@ -64,8 +71,10 @@ packages:
       platform: [darwin, linux]
     - name: "fish"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "starship"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "tmux"
       platform: [darwin, linux]
     - name: "zellij"
@@ -75,14 +84,19 @@ packages:
 
     - name: "neovim"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "stylua"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "selene"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "lua-language-server"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "mise"
       platform: [darwin, linux]
+      profiles: [full, remote]
 
     # herdr's "system" toast delivery (dot_config/herdr/config.toml) uses it
     # instead of falling back to AppleScript notifications.
@@ -103,17 +117,22 @@ packages:
       platform: [darwin, linux]
     - name: "rumdl"
       platform: [darwin, linux]
+      profiles: [full, remote]
 
     - name: "git"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "gh"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "git-lfs"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "tig"
       platform: [darwin, linux]
     - name: "lazygit"
       platform: [darwin, linux]
+      profiles: [full, remote]
 
     - name: "httpie"
       platform: [darwin, linux]
@@ -122,8 +141,10 @@ packages:
       platform: [darwin, linux]
     - name: "docker-compose"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "docker-buildx"
       platform: [darwin, linux]
+      profiles: [full, remote]
     - name: "docker-credential-helper"
       platform: [darwin, linux]
 
@@ -149,6 +170,32 @@ packages:
     - name: "acli"
       platform: [darwin, linux]
       context: [work]
+
+    # Remote-only dependencies; existing Mac package selections stay unchanged.
+    - name: "chezmoi"
+      platform: [linux]
+      profiles: [remote]
+    - name: "worktrunk"
+      platform: [linux]
+      profiles: [remote]
+    - name: "fd"
+      platform: [linux]
+      profiles: [remote]
+    - name: "tree-sitter-cli"
+      platform: [linux]
+      profiles: [remote]
+    - name: "shellcheck"
+      platform: [linux]
+      profiles: [remote]
+    - name: "pkgconf"
+      platform: [linux]
+      profiles: [remote]
+    - name: "docker"
+      platform: [linux]
+      profiles: [remote]
+    - name: "docker-engine"
+      platform: [linux]
+      profiles: [remote]
 
   casks:
     - name: "1password"

@@ -1,3 +1,4 @@
+{{- $remote := eq (get . "profile" | default "full") "remote" -}}
 {
   "defaultModel": {{ if eq .machine_type "work" }}"gpt-6.2-sol"{{ else }}"gpt-6.1-sol"{{ end }},
   "defaultProvider": {{ if eq .machine_type "work" }}"github-copilot"{{ else }}"openai"{{ end }},
@@ -7,11 +8,13 @@
   ],
   "enabledModels": [
 {{- if eq .machine_type "work" }}
+{{- if not $remote }}
     "ollama/inkling-pi",
     "ollama/gemma4:12b-mlx",
     "ollama/qwen3.6:35b-mlx",
     "ollama/qwen3.8:27b-mlx",
     "ollama/qwen3-coder:30b",
+{{- end }}
     "github-copilot/claude-opus-5.5",
     "github-copilot/claude-sonnet-5.5",
     "github-copilot/gpt-6.2-astra",
@@ -65,7 +68,7 @@
       }
     },
     "agentOverridesByProvider": {
-{{- if eq .machine_type "work" }}
+{{- if and (eq .machine_type "work") (not $remote) }}
       "ollama": {
         "scout": {
           "model": "inherit",
@@ -189,11 +192,16 @@
     "npm:pi-subagents",
     "npm:@juicesharp/rpiv-todo",
     "npm:pi-total-recall",
+{{- if not $remote }}
     "npm:@juicesharp/rpiv-voice",
+{{- end }}
     "npm:pi-web-access",
     "npm:@plannotator/pi-extension",
     "git:github.com/obra/superpowers@v6.4.2"
   ],
+{{- if $remote }}
+  "skills": [{{ joinPath .dev_folder "skills" | quote }}],
+{{- end }}
   "quietStartup": true,
   "steeringMode": "all",
   "hideThinkingBlock": true,

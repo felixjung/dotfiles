@@ -22,3 +22,8 @@ mise:
     pnpm: "10.34.9"
     typescript: "5.9.3"
     vercel: "50.44.0"
+
+  # Names only: reuse the shared version pins above.
+  remote:
+    tools: [node, go, golangci-lint, "go:golang.org/x/tools/gopls", java]
+    npm: [pnpm, pi-mcp-adapter]

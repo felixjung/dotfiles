@@ -1,0 +1,14 @@
+{{ if eq (get . "profile" | default "full") "remote" -}}
+fish_add_path --path /home/linuxbrew/.linuxbrew/bin /home/linuxbrew/.linuxbrew/sbin "$HOME/.local/bin"
+set -gx XDG_CONFIG_HOME "$HOME/.config"
+set -gx EDITOR nvim
+set -gx PLANNOTATOR_AGENT_TOOL 1
+set -gx PLANNOTATOR_INBOX_TOOL 1
+# Managed defaults; native ~/.npmrc owns credentials.
+set -gx NPM_CONFIG_GLOBALCONFIG "$HOME/.config/npm/npmrc"
+set -gx PNPM_HOME "$HOME/.local/share/pnpm"
+fish_add_path --path "$HOME/.local/bin" "$PNPM_HOME"
+{{ if eq .machine_type "work" -}}
+set -gx GOPRIVATE "github.com/sumup/*"
+{{ end -}}
+{{ end -}}

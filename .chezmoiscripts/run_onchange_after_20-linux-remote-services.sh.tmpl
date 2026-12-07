@@ -1,0 +1,59 @@
+{{ if and (eq .chezmoi.os "linux") (eq (get . "profile" | default "full") "remote") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$HOME/.local/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+# Do not take over a system-packaged or manually started daemon.
+if systemctl is-active --quiet docker.service docker.socket || systemctl is-enabled --quiet docker.service docker.socket; then
+    echo "An existing Docker service is running; resolve the conflict before enabling the Homebrew daemon." >&2
+    exit 1
+fi
+if [ -S /var/run/docker.sock ] && ! systemctl is-active --quiet homebrew.docker-engine.service; then
+    echo "An existing Docker socket is present; refusing to replace its daemon." >&2
+    exit 1
+fi
+if ! getent group docker >/dev/null; then
+    sudo groupadd --system docker
+fi
+account=$(id -un)
+if ! id -nG "$account" | tr ' ' '\n' | grep -qx docker; then
+    sudo usermod -aG docker "$account"
+    echo "Docker group added: reconnect your SSH/Rex session before using Docker."
+fi
+# Fresh Ubuntu accounts use Bash. Give Rex/SSH the configured Fish environment;
+# preserve a nonstandard shell rather than replacing a manual preference.
+fish_bin=/home/linuxbrew/.linuxbrew/bin/fish
+login_shell=$(getent passwd "$account" | cut -d: -f7)
+case "$login_shell" in
+    /bin/bash|/usr/bin/bash|/bin/sh)
+        if ! grep -Fxq "$fish_bin" /etc/shells; then
+            printf '%s\n' "$fish_bin" | sudo tee -a /etc/shells >/dev/null
+        fi
+        sudo usermod --shell "$fish_bin" "$account"
+        ;;
+esac
+# dockerd needs Homebrew containerd/runc and the host's networking tools.
+dropin=/etc/systemd/system/homebrew.docker-engine.service.d/10-path.conf
+scratch=$(mktemp)
+trap 'rm -f "$scratch"' EXIT
+printf '%s\n' '[Service]' 'Environment="PATH=/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"' >"$scratch"
+if sudo test -e "$dropin"; then
+    if ! sudo cmp -s "$scratch" "$dropin"; then
+        echo "Docker service PATH has manual changes; refusing to overwrite $dropin." >&2
+        exit 1
+    fi
+else
+    sudo install -D -m 0644 "$scratch" "$dropin"
+    sudo systemctl daemon-reload
+fi
+if ! systemctl is-active --quiet homebrew.docker-engine.service; then
+    if systemctl cat homebrew.docker-engine.service >/dev/null 2>&1; then
+        # Starting an existing unit must not regenerate or replace manual edits.
+        sudo systemctl enable --now homebrew.docker-engine.service
+    else
+        sudo --preserve-env=HOME /home/linuxbrew/.linuxbrew/bin/brew services start docker-engine
+    fi
+fi
+if ! systemctl --user is-enabled --quiet rex.socket; then
+    rex server install
+fi
+{{ end -}}

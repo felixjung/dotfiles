@@ -49,3 +49,53 @@ Library/Application Support/lazygit
 
 LICENSE
 README.md
+
+# Source-only remote setup documentation and checks.
+tests
+docs/remote-development.md
+.superpowers
+
+{{ if eq (get . "profile" | default "full") "remote" }}
+# Omitted applications and personal-authentication hooks.
+Library
+.config/aerospace
+.config/age
+.config/ghostty
+.config/helix
+.config/herdr
+.config/k9s
+.config/op
+.config/gh/hosts.yml
+.local/bin/agent-secret
+.config/rex/gui-settings.plist
+.config/opencode
+.config/sbx
+.config/tmux
+.config/wezterm
+.config/zed
+.config/zellij
+.config/zsh
+.zshenv
+.codex
+.claude
+docs
+.pi/agent/extensions/agent-tab-state.ts
+.config/fish/conf.d/op.fish
+.config/fish/conf.d/codex.fish
+.config/fish/conf.d/000-env.fish
+.config/fish/conf.d/javascript.fish
+.config/fish/conf.d/pi.fish
+.config/fish/conf.d/pi-quota.fish
+.config/fish/conf.d/ollama.fish
+.config/fish/conf.d/rust.fish
+.config/fish/conf.d/snowflake.fish
+.config/fish/conf.d/aws.fish
+.config/fish/conf.d/sbx.fish
+.config/fish/conf.d/zellij.fish
+.config/fish/conf.d/agent_state.fish
+.config/fish/functions/agent_ssh_agent.fish
+{{ end }}
+
+{{ if ne (get . "profile" | default "full") "remote" }}
+.config/fish/conf.d/000-remote.fish
+{{ end }}
