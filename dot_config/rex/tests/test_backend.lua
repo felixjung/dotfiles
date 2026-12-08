@@ -5,21 +5,27 @@ local backend = require("config.rex_backend")
 local spec = dofile("../nvim/lua/plugins/editor.lua")[1]
 vim.env.REX_SESSION, vim.env.REX_BLOCK = nil, nil
 assert(not backend.detect())
+vim.env.REX_SESSION = "session:test"
+assert(not backend.detect(), "A session alone cannot identify the source pane")
+vim.env.REX_SESSION = nil
 local original = { mux = { backend = "existing" } }
 spec.opts(nil, original)
 assert(original.mux.backend == "existing")
-vim.env.REX_SESSION, vim.env.REX_BLOCK = "session:test", "block:test"
+-- Current Rex terminals provide only REX_BLOCK; it also resolves the session.
+vim.env.REX_SESSION, vim.env.REX_BLOCK = nil, "block:test"
+assert(backend.detect(), "Rex must be detected without the retired REX_SESSION")
 vim.env.REX_SERVER, vim.env.REX_BIN_PATH = "unix:///remote/socket", "/custom folder/rex"
 assert(backend.detect())
 local opts = {}
 spec.opts(nil, opts)
 assert(opts.mux.backend == "config.rex_backend")
 local sent, fail = {}, false
+local expected_session = "block:test"
 vim.system = function(argv, options)
   assert(options.timeout == 1500)
   assert(argv[1] == "/custom folder/rex")
   local offset = argv[5] == "smart_splits_resize" and 1 or 0
-  assert(argv[7 + offset] == "-s" and argv[8 + offset] == "session:test")
+  assert(argv[7 + offset] == "-s" and argv[8 + offset] == expected_session)
   assert(argv[9 + offset] == "-b" and argv[10 + offset] == "block:test")
   assert(vim.env.REX_SERVER == "unix:///remote/socket")
   sent[#sent + 1] = offset == 1 and (argv[6] .. "/" .. argv[7]) or argv[6]
@@ -85,3 +91,17 @@ assert(backend.resize("up", { amount = 6 }))
 assert(table.remove(sent) == "direction=up/amount=6")
 vim.wait(10)
 print("smart-splits resize integration passed")
+
+fail = false
+vim.env.REX_SESSION = ""
+assert(backend.detect())
+assert(backend.move("left"))
+assert(table.remove(sent) == "direction=left")
+vim.env.REX_SESSION = "session:legacy"
+expected_session = "session:legacy"
+assert(backend.detect())
+assert(backend.move("right"))
+assert(table.remove(sent) == "direction=right")
+vim.env.REX_BLOCK = ""
+assert(not backend.detect())
+print("current and legacy Rex environment integration passed")
