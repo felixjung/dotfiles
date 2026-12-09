@@ -12,6 +12,10 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export PATH=$HOME/.cargo/bin:{{ $brew_prefix }}/opt/rustup/bin:{{ $brew_prefix }}/bin:$HOME/.local/bin:$PATH
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
+{{ if and (eq .machine_type "work") (eq (get . "profile" | default "full") "full") -}}
+export GCX_TELEMETRY=disabled
+{{ end -}}
+
 # Shims also resolve project tools in noninteractive shells.
 export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$HOME/.local/share/go/bin:$PATH"
 

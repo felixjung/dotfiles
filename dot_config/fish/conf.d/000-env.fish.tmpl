@@ -9,6 +9,9 @@ fish_add_path "$HOME/.local/bin"
 
 {{ if eq .machine_type "work" -}}
 set -gx GITHUB_ACCESS_TOKEN "op://SumUp/GitHub Personal Access Token/token"
+{{ if eq (get . "profile" | default "full") "full" -}}
+set -gx GCX_TELEMETRY disabled
+{{ end -}}
 {{ else -}}
 set -gx GITHUB_ACCESS_TOKEN "op://Private/GitHub PAT/token"
 {{ end -}}

@@ -152,6 +152,10 @@ packages:
       platform: [darwin, linux]
 
     # Work-only packages
+    - name: "gcx"
+      platform: [darwin, linux]
+      profiles: [full]
+      context: [work]
     - name: "tanka"
       platform: [darwin, linux]
       context: [work]
