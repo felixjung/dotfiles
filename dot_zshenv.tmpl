@@ -16,6 +16,11 @@ export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 export GCX_TELEMETRY=disabled
 {{ end -}}
 
+# Load optional machine-local Worktrunk settings without tracking them.
+if [[ ! -v WORKTRUNK_SYSTEM_CONFIG_PATH && -f "$XDG_CONFIG_HOME/worktrunk/local.toml" ]]; then
+  export WORKTRUNK_SYSTEM_CONFIG_PATH="$XDG_CONFIG_HOME/worktrunk/local.toml"
+fi
+
 # Shims also resolve project tools in noninteractive shells.
 export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$HOME/.local/share/go/bin:$PATH"
 

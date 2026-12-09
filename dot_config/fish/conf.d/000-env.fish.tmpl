@@ -1,5 +1,10 @@
 set -gx XDG_CONFIG_HOME "$HOME/.config"
 
+# Load optional machine-local Worktrunk settings without tracking them.
+if not set -q WORKTRUNK_SYSTEM_CONFIG_PATH; and test -f "$XDG_CONFIG_HOME/worktrunk/local.toml"
+    set -gx WORKTRUNK_SYSTEM_CONFIG_PATH "$XDG_CONFIG_HOME/worktrunk/local.toml"
+end
+
 set -gx EDITOR nvim
 
 set -gx LANG en_US.UTF-8

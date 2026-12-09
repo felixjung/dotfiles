@@ -54,8 +54,8 @@
 .rules
 **/.claude/settings.local.json
 
-# Worktrunk project config
-.config/wt.toml
+# Ignore only the root Worktrunk project config, not the .config directory.
+/.config/wt.toml
 
 {{ if eq .machine_type "work" -}}
 # Eclipse / Buildship
