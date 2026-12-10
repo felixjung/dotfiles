@@ -36,6 +36,32 @@ class RemoteProfileTests(unittest.TestCase):
             self.assertEqual(packages, REMOTE)
             self.assertNotIn("tap ", script)
 
+    def test_dev_server_reuses_system_docker_and_installs_rex(self):
+        packages = render(".chezmoiscripts/run_onchange_before_linux-install-packages.sh.tmpl",
+                          "remote", "dev-server")
+        formulas = {json.loads(line[5:]) for line in packages.splitlines() if line.startswith("brew ")}
+        self.assertEqual(formulas, REMOTE - {"docker", "docker-engine", "docker-compose", "docker-buildx"})
+        script = render(".chezmoiscripts/run_onchange_after_20-linux-remote-services.sh.tmpl",
+                        "remote", "dev-server")
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            log = folder / "commands"
+            commands = {
+                "systemctl": '#!/bin/sh\ntest "$*" = "is-active --quiet docker.service"\n',
+                "getent": '#!/bin/sh\necho test:x:1:1:test:/home/test:/custom/fish\n',
+                "rex": '#!/bin/sh\nprintf "%s\\n" "$*" >> "$COMMAND_LOG"\n',
+                "sudo": '#!/bin/sh\nexit 99\n',
+            }
+            for name, content in commands.items():
+                path = folder / name
+                path.write_text(content)
+                path.chmod(0o755)
+            script = "\n".join(line if not line.startswith("export PATH=") else
+                "export PATH=" + shlex.quote(str(folder) + ":/usr/bin:/bin") for line in script.splitlines())
+            subprocess.run(["bash"], input=script, text=True,
+                           env=dict(os.environ, COMMAND_LOG=str(log)), check=True)
+            self.assertEqual(log.read_text().splitlines(), ["server install"])
+
     def test_remote_mise_reuses_pins_and_limits_globals(self):
         for machine in ("work", "personal"):
             config = tomllib.loads(render("dot_config/mise/config.toml.tmpl", "remote", machine))

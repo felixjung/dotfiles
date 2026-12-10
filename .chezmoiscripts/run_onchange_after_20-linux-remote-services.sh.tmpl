@@ -2,6 +2,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$HOME/.local/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+{{ if eq .machine_type "dev-server" -}}
+# Proxmox guest provisioning owns Docker and its group membership.
+if ! systemctl is-active --quiet docker.service || systemctl is-active --quiet homebrew.docker-engine.service; then
+    echo "Expected the system Docker service to be active and Homebrew Docker to be inactive. Run the Proxmox guest configuration first." >&2
+    exit 1
+fi
+account=$(id -un)
+{{ else -}}
 # Do not take over a system-packaged or manually started daemon.
 if systemctl is-active --quiet docker.service docker.socket || systemctl is-enabled --quiet docker.service docker.socket; then
     echo "An existing Docker service is running; resolve the conflict before enabling the Homebrew daemon." >&2
@@ -19,6 +27,7 @@ if ! id -nG "$account" | tr ' ' '\n' | grep -qx docker; then
     sudo usermod -aG docker "$account"
     echo "Docker group added: reconnect your SSH/Rex session before using Docker."
 fi
+{{ end -}}
 # Fresh Ubuntu accounts use Bash. Give Rex/SSH the configured Fish environment;
 # preserve a nonstandard shell rather than replacing a manual preference.
 fish_bin=/home/linuxbrew/.linuxbrew/bin/fish
@@ -31,6 +40,7 @@ case "$login_shell" in
         sudo usermod --shell "$fish_bin" "$account"
         ;;
 esac
+{{ if ne .machine_type "dev-server" -}}
 # dockerd needs Homebrew containerd/runc and the host's networking tools.
 dropin=/etc/systemd/system/homebrew.docker-engine.service.d/10-path.conf
 scratch=$(mktemp)
@@ -53,6 +63,7 @@ if ! systemctl is-active --quiet homebrew.docker-engine.service; then
         sudo --preserve-env=HOME /home/linuxbrew/.linuxbrew/bin/brew services start docker-engine
     fi
 fi
+{{ end -}}
 if ! systemctl --user is-enabled --quiet rex.socket; then
     rex server install
 fi

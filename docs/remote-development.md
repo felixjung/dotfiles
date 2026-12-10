@@ -28,7 +28,10 @@ Pi, Plannotator, Fisher plugins and Rex. They start the standard Docker daemon
 and a personal Rex server. Fresh Bash accounts switch to Fish; nonstandard
 login shells are preserved. Existing binaries are not forcibly upgraded.
 Conflicting Docker services or manual service edits stop setup without replacing
-them. Reconnect after Docker group membership changes.
+them. On Proxmox guests with `data.machine_type: dev-server`, the guest
+Ansible playbook provides Docker, Compose and Buildx. Chezmoi checks that the
+system Docker service is running, skips the Homebrew Docker packages and daemon,
+and continues setting up Fish and Rex. Reconnect after Docker group membership changes.
 
 Node and Go are project defaults. JDK 25 supports the existing Java language
 server. For other project toolchains use the repository's mise configuration or

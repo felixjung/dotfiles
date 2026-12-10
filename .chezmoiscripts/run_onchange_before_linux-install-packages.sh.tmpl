@@ -27,7 +27,9 @@ tap {{ .name | quote }}
 
 # Brews
 {{ range .packages.brews -}}
-{{ if and (has "linux" .platform) (has (get $ "profile" | default "full") (get . "profiles" | default (list "full"))) (or (not (hasKey . "context")) (has $.machine_type .context)) -}}
+{{ $usesSystemDocker := and (eq (get $ "profile" | default "full") "remote") (eq $.machine_type "dev-server") -}}
+{{ $dockerPackage := has .name (list "docker" "docker-engine" "docker-compose" "docker-buildx") -}}
+{{ if and (has "linux" .platform) (has (get $ "profile" | default "full") (get . "profiles" | default (list "full"))) (or (not (hasKey . "context")) (has $.machine_type .context)) (not (and $usesSystemDocker $dockerPackage)) -}}
 brew {{ .name | quote }}
 {{ end -}}
 {{ end -}}

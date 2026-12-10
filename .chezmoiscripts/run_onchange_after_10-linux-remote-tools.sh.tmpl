@@ -13,7 +13,8 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 if ! command -v pi >/dev/null 2>&1; then
     curl -fsSL https://pi.dev/install.sh -o "$scratch/pi.sh"
-    sh "$scratch/pi.sh"
+    # Pi opens /dev/tty for its menus. Detach from the TTY and propagate its exit status.
+    setsid --wait sh "$scratch/pi.sh" </dev/null
 fi
 if ! command -v plannotator >/dev/null 2>&1; then
     curl -fsSL https://plannotator.ai/install.sh -o "$scratch/plannotator.sh"
