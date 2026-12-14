@@ -2,7 +2,9 @@
 
 Ask questions and post handoffs in the current agent session. Rex shows when a
 session is waiting for a reply. Use the upstream `plannotator-tui` skill for
-review commands and feedback.
+Markdown and code reviews. When handing off an HTML artifact, use the
+`html-artifact-review` skill to open the rendered preview in terminal-browser.
+This applies regardless of which skill produced the artifact.
 
 After changing code, tests, scripts or runtime configuration, finish relevant
 checks and hand off the exact task diff, including new files. When the live Git
