@@ -1,7 +1,7 @@
 .zsh_history
 
-# Source-only design and implementation records.
-docs/superpowers
+# Repository documentation stays in the source tree.
+docs
 
 # macOS's fallback location links to the shared XDG lazygit config.
 {{ if ne .chezmoi.os "darwin" }}
@@ -50,9 +50,8 @@ Library/Application Support/lazygit
 LICENSE
 README.md
 
-# Source-only remote setup documentation and checks.
+# Source-only remote setup checks.
 tests
-docs/remote-development.md
 .superpowers
 
 {{ if eq (get . "profile" | default "full") "remote" }}
@@ -78,7 +77,6 @@ Library
 .zshenv
 .codex
 .claude
-docs
 .pi/agent/extensions/agent-tab-state.ts
 .config/fish/conf.d/op.fish
 .config/fish/conf.d/codex.fish
