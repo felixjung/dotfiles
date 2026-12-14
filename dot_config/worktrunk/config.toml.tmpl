@@ -1,0 +1,11 @@
+{{- /* Keep the destination's explicit preference out of the sandbox defaults. */ -}}
+{{- $path := joinPath .chezmoi.destDir ".config" "worktrunk" "config.toml" -}}
+{{- $config := include "dot_config/worktrunk/config.base.toml" -}}
+{{- if stat $path -}}
+  {{- $current := include $path | fromToml -}}
+  {{- if hasKey $current "skip-commit-generation-prompt" -}}
+    {{- $lines := splitn "\n" 2 $config -}}
+    {{- $config = printf "%s\n%s%s" $lines._0 (toToml (pick $current "skip-commit-generation-prompt")) $lines._1 -}}
+  {{- end -}}
+{{- end -}}
+{{- $config -}}
