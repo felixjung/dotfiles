@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "go": {
+      "command": "gopls",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

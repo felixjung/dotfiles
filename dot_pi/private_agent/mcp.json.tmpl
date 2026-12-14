@@ -1,21 +1,17 @@
-{
-  "mcpServers": {
-{{- if eq .machine_type "work" }}
-    "miro": {
-      "url": "https://mcp.miro.com/"
-    },
-    "notion": {
-      "url": "https://mcp.notion.com/mcp"
-    },
-    "honeycomb": {
-      "url": "https://mcp.eu1.honeycomb.io/mcp"
-    },
-{{- end }}
-    "go": {
-      "command": "gopls",
-      "args": [
-        "mcp"
-      ]
-    }
-  }
-}
+{{- /* The host's private Slack connection must stay local to this destination. */ -}}
+{{- $output := includeTemplate "pi-mcp.json" . -}}
+{{- $path := joinPath .chezmoi.destDir ".pi" "agent" "mcp.json" -}}
+{{- if and (eq .machine_type "work") (stat $path) -}}
+  {{- $original := include $path -}}
+  {{- $current := $original | mustFromJson -}}
+  {{- $config := $output | mustFromJson -}}
+  {{- $servers := get $current "mcpServers" | default dict -}}
+  {{- if hasKey $servers "slack" -}}
+    {{- $_ := set $config.mcpServers "slack" (get $servers "slack") -}}
+    {{- $output = printf "%s\n" ($config | toPrettyJson) -}}
+  {{- end -}}
+  {{- if deepEqual $config $current -}}
+    {{- $output = $original -}}
+  {{- end -}}
+{{- end -}}
+{{- $output -}}
