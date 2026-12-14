@@ -6,6 +6,9 @@ packages:
       platform: [darwin, linux]
     - name: "nikitabobko/tap"
       platform: [darwin]
+    - name: "plannotator/tap"
+      platform: [darwin]
+      trust: true
     - name: "atlassian/acli"
       platform: [darwin, linux]
       context: [work]
@@ -74,6 +77,8 @@ packages:
       profiles: [full, remote]
     - name: "herdr"
       platform: [darwin, linux]
+    - name: "plannotator/tap/plannotator-tui"
+      platform: [darwin]
 
     - name: "neovim"
       platform: [darwin, linux]

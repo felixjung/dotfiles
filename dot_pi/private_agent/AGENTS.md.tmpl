@@ -47,7 +47,7 @@ configured agent overrides.
 
 See the bundled pi-subagents skill for orchestration mechanics.
 
-{{ template "plannotator-inbox.md" . }}
+{{ template "terminal-review.md" . }}
 
 ## Superpowers
 
@@ -57,31 +57,11 @@ These override the superpowers skills' defaults.
   `docs/prds/`, `docs/specs/` and `docs/adrs/`. Implementation plans go to
   `docs/plans/YYYY-MM-DD-<topic>.md` with the `writing-plans` template. Never
   write to `docs/superpowers/`.
-- **Reviews:** every request to review a PRD, spec, ADR or plan goes through the
-  `documents` skill's review gate (`plannotator` annotate with `gate: true`),
-  with the review linked in the Inbox thread. The gate's approval is the
-  decision; do not ask for a second approval in Inbox or chat. Keep dependent
-  work pending until approval. Don't use `/plannotator-plan-mode` or
-  `plannotator_submit_plan`. If the gate tool is unavailable, report that in
-  Inbox and arrange the review there rather than asking in chat.
+- **Reviews:** follow the `documents` skill for the approval gate on PRDs,
+  specs, ADRs and plans. Keep the next stage pending until approval.
 - **Tasks:** track skill checklists and plan tasks with the `todo` tool. Never
   create a `TODO.md`.
 - **Worktrees:** `using-git-worktrees` creates them with `wt switch -c <branch>`,
   never under `.worktrees/`.
 - **Finishing:** in `finishing-a-development-branch`, use the `git-committer`
   and `pull-request-opener` skills for commits and pull requests.
-
-<!-- plannotator-inbox:start v9 · added by Plannotator. Remove it in the Inbox's Settings or with `plannotator uninstall` -->
-## Plannotator Inbox
-
-The person keeps a Plannotator Inbox on this computer: a window where they read what agents send and answer when they can.
-If you have a `plannotator_inbox` tool or a `plannotator-inbox` MCP server, use its `send_message` to ask a decision only they can make (as a `:::question` block) or to hand over finished long work (a short summary with its pictures in place, `![alt](path)` in the body, and the files to read in `attachments`). Then keep working.
-A decision inside a report or summary still goes in a `:::question` block, one block per decision.
-When you mention an issue or PR outside the repo you started in, write owner/repo#123 or its full URL every time; a bare #123 links to your own repo.
-Their reply comes back to this session by itself where your agent supports that; otherwise read the thread later with `read_thread`.
-Be proactive about Inbox updates and about replying to the person through the Inbox when you think they would want you to. Don't withhold important updates or decisions, and don't batch updates to send later: proactivity is better than procrastination.
-One thread per work stream, unless the person says otherwise.
-A decision you sent to the Inbox stays there. When the person writes in this chat, say what is waiting there (a short summary and the thread's link), but never also ask it in the chat with a blocking question tool (AskUserQuestion or similar): that blocks the chat and splits the answer. Ask in the chat only about something new they raised here that needs no pictures or files, or when they ask for it.
-Before reply_to into a thread you have not read in this context window, call read_thread with no id and match the subject.
-In a `:::question` block, keep the choices in their natural order and never move your recommendation first; put it on its own line after the choices as `Recommended: <label>`, and never write "(recommended)" in a choice label.
-<!-- plannotator-inbox:end -->

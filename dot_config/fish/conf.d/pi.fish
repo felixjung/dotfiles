@@ -72,19 +72,6 @@ function pisbx -d "run pi in a Docker sandbox for a worktree"
         cat ~/.pi/agent/AGENTS.md 2>/dev/null
     end | sbx exec --interactive $sandbox sh -c 'cat > "$HOME/.pi/agent/AGENTS.md"'
 
-    # Plannotator's review UI is served by pi inside the VM. Forward the
-    # sandbox's port block under the same numbers, so the localhost URL pi shows
-    # opens here. sbx keeps published ports with the sandbox and lists them
-    # even while stopped, when their bindings are inactive.
-    set -l ports (__pisbx_port_block $sandbox); or return
-    set -l forwarded (sbx port ls $sandbox --json | jq -r '.[].host_port')
-    for port in $ports
-        contains -- $port $forwarded
-        or sbx port publish $sandbox $port:$port >/dev/null
-        or return
-    end
-    set -a env_args --env PLANNOTATOR_PORT=$ports[1]-$ports[-1]
-
     # The repo's .tool-versions; quick once installed. Bounded, because mise can
     # hang (e.g. on an `npm -v` check) and pi shouldn't wait for it forever.
     sbx exec --workdir $worktree $env_args $sandbox timeout 120 mise install --quiet
@@ -101,51 +88,3 @@ function pisbx -d "run pi in a Docker sandbox for a worktree"
     sbx exec --interactive --tty --workdir $worktree $env_args $sandbox \
         sh -c '[ -r /etc/sandbox-persistent.sh ] && . /etc/sandbox-persistent.sh; exec /usr/local/bin/node "$(command -v pi)" "$@"' pi $argv[2..]
 end
-
-# __pisbx_port_block SANDBOX prints the 4 host ports reserved for SANDBOX's
-# Plannotator sessions (several can run at once, e.g. from subagents),
-# reserving a free block first. Reservations keep blocks assigned to stopped
-# sandboxes from being reused: their host ports are not bound, but sbx will
-# bind them again when the sandbox starts.
-function __pisbx_port_block -a sandbox
-    set -l file ~/.local/state/pisbx/ports
-    mkdir -p (path dirname $file)
-    touch $file
-    # Drop the reservations of removed sandboxes.
-    set -l sandboxes (sbx ls --quiet)
-    set -l kept
-    for line in (cat $file)
-        set -l entry (string split ' ' -- $line)
-        contains -- $entry[1] $sandboxes; and set -a kept $line
-    end
-    string join \n -- $kept >$file
-
-    set -l first (string match -r "^$(string escape --style=regex -- $sandbox) (\d+)\$" -- $kept)[2]
-    if test -z "$first"
-        set -l taken (string replace -r '.* ' '' -- $kept)
-        for candidate in (seq 19432 4 19828)
-            contains -- $candidate $taken; and continue
-            set -l busy
-            for port in (seq $candidate (math $candidate + 3))
-                nc -z 127.0.0.1 $port 2>/dev/null; and set busy 1
-            end
-            if test -z "$busy"
-                set first $candidate
-                break
-            end
-        end
-        if test -z "$first"
-            echo "pisbx: no free port block for Plannotator" >&2
-            return 1
-        end
-        echo "$sandbox $first" >>$file
-    end
-    seq $first (math $first + 3)
-end
-
-# Give the agent the `plannotator` tool (annotate/review with an approval gate);
-# the documents skill's review gate depends on it.
-set -gx PLANNOTATOR_AGENT_TOOL 1
-
-# Inbox is Pi's only question channel; expose it before the first model turn.
-set -gx PLANNOTATOR_INBOX_TOOL 1

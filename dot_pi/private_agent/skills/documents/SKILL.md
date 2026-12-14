@@ -1,6 +1,6 @@
 ---
 name: documents
-description: Write and review product and design documents — PRDs, technical specs, and ADRs — from fixed templates, with review in Plannotator. Use when the user wants to write a PRD or product requirements document, when superpowers brainstorming writes its spec, when an architectural decision needs recording, or when asked to review one of these documents.
+description: Write and review product and design documents — PRDs, technical specs, and ADRs — from fixed templates, with review in plannotator-tui. Use when the user wants to write a PRD or product requirements document, when superpowers brainstorming writes its spec, when an architectural decision needs recording, or when asked to review one of these documents.
 ---
 
 # Documents
@@ -68,22 +68,11 @@ feature. One decision per ADR.
 
 ## Review gate
 
-Every document is reviewed in Plannotator before the next stage starts:
+Use the upstream `plannotator-tui` skill and the terminal review instructions.
+Provide the gated Markdown review command and wait for an explicit decision
+before starting the next stage.
 
-```json
-{ "action": "annotate", "target": "docs/specs/2026-10-08-example.md", "gate": true }
-```
-
-Call the `plannotator` tool with that input, then end your turn and wait. The decision
-arrives as a new message.
-
-- **Approved**: that document is approved. Update its Status line and move on.
-- **Feedback**: address every comment, then open the review again. Notes that come with
-  an approval are guidance, not a change request.
-- To review a spec together with its ADRs, pass a list as `target`.
-
-This gate replaces superpowers' "please review the spec" chat prompt. Don't use
-`/plannotator-plan-mode` or `plannotator_submit_plan` for these documents.
-
-If the `plannotator` tool isn't available, ask the user to run
-`/plannotator-annotate <path>` and wait for their feedback.
+- **Approved**: accept the reviewed version and update its Status line where
+  the template calls for it. Approval notes are guidance.
+- **Feedback**: address the comments and hand off the revised document for review.
+- **Dismissed**: leave the document and its next stage pending.

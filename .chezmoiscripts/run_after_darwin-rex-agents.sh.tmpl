@@ -17,4 +17,7 @@ fi
 # new agents are detected and managed agent settings retain Rex's integration.
 # Rex merges its hooks and leaves foreign skills and other settings alone.
 "$rex_bin" skill setup --session-naming
+if command -v plannotator-tui >/dev/null 2>&1; then
+  PATH="$(dirname "$rex_bin"):$PATH" plannotator-tui rex install
+fi
 {{ end -}}

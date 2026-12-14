@@ -56,11 +56,6 @@ environment:
     # config files instead of prompting.
     MISE_TRUSTED_CONFIG_PATHS: "/"
     MISE_YES: "1"
-    # Plannotator's review server listens on all interfaces and shows its URL
-    # instead of opening a browser; pisbx forwards its ports (PLANNOTATOR_PORT).
-    PLANNOTATOR_REMOTE: "1"
-    # As on the host (pi.fish): the agent's `plannotator` tool.
-    PLANNOTATOR_AGENT_TOOL: "1"
 {{- if eq .machine_type "work" }}
     GOPRIVATE: "github.com/sumup/*"
     GITHUB_ACTOR: "felixjung"
@@ -109,7 +104,7 @@ setup:
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends g++ make
       user: "0"
-      description: Install a C++ toolchain for native npm modules (node-pty, which plannotator's pi extension uses, has no linux-arm64 prebuild)
+      description: Install a C++ toolchain for native npm modules
     - command: mise install node@24
       user: "1000"
       description: Install Node 24 (pi-cursor-sdk needs it; the image ships Node 22 with npm 9)

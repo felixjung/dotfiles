@@ -202,7 +202,9 @@ class RemoteProfileTests(unittest.TestCase):
         self.assertNotIn('insteadOf = https://github.com/', config)
         self.assertIn("gh auth git-credential", config)
         self.assertNotIn("_authToken", render("dot_config/npm/npmrc.tmpl", "remote"))
-        self.assertEqual(render(".chezmoiexternal.yaml.tmpl", "remote").strip(), "")
+        externals = render(".chezmoiexternal.yaml.tmpl", "remote")
+        self.assertEqual([line for line in externals.splitlines() if line.startswith('"')],
+                         ['".agents/skills/plannotator-tui/SKILL.md":'])
         ignored = render(".chezmoiignore", "remote")
         for path in (".config/op", ".config/zellij", ".config/tmux", ".config/wezterm"):
             self.assertIn(path, ignored)

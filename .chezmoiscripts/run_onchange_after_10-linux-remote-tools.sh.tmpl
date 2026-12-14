@@ -16,9 +16,17 @@ if ! command -v pi >/dev/null 2>&1; then
     # Pi opens /dev/tty for its menus. Detach from the TTY and propagate its exit status.
     setsid --wait sh "$scratch/pi.sh" </dev/null
 fi
-if ! command -v plannotator >/dev/null 2>&1; then
-    curl -fsSL https://plannotator.ai/install.sh -o "$scratch/plannotator.sh"
-    bash "$scratch/plannotator.sh" --non-interactive --no-extras
+if ! command -v plannotator-tui >/dev/null 2>&1; then
+    version=0.23.0
+    case "$(uname -m)" in
+        x86_64) sha256=af1d5bce5e872648e730bb375151690fb01ecba3199a42f8d2bfd3f6c5167506 ;;
+        aarch64) sha256=f3fbac6c6330eb2f96817a8196c139f750d42d8e9e88d00928647c31a0ea6b7d ;;
+        *) echo "Unsupported CPU for plannotator-tui" >&2; exit 1 ;;
+    esac
+    curl -fsSL "https://github.com/plannotator/plannotator-tui/releases/download/v$version/plannotator-tui-$(uname -m)-unknown-linux-gnu" \
+        -o "$scratch/plannotator-tui"
+    (cd "$scratch" && printf '%s  plannotator-tui\n' "$sha256" | sha256sum -c -)
+    install -m 0755 "$scratch/plannotator-tui" "$HOME/.local/bin/plannotator-tui"
 fi
 if ! fish -c 'type -q fisher'; then
     curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish -o "$scratch/fisher.fish"
@@ -28,7 +36,8 @@ if ! command -v rex >/dev/null 2>&1; then
     curl -fsSL https://pkgs.superlogical.com/rex/install.sh -o "$scratch/rex.sh"
     sh "$scratch/rex.sh" --channel preview --tarball
 fi
+plannotator-tui rex install
 rex config check "$HOME/.config/rex/init.lua"
 rex skill setup --session-naming
-printf '%s\n' 'Remote tools installed. Complete dedicated gh/Pi authentication and Inbox setup; see docs/remote-development.md in the source checkout.'
+printf '%s\n' 'Remote tools installed. Complete dedicated gh/Pi authentication; see docs/remote-development.md in the source checkout.'
 {{ end -}}
