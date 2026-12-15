@@ -257,8 +257,23 @@ return {
 				fish = { "fish" },
 				go = { "golangcilint" },
 				bash = { "shellcheck" },
+				java = { "checkstyle" },
 			},
 			linters = {
+				checkstyle = {
+					condition = function(ctx)
+						local config = "config/checkstyle/checkstyle.xml"
+						if
+							vim.fn.executable("checkstyle") ~= 1
+							or vim.fn.filereadable(config) ~= 1
+							or not vim.startswith(vim.fn.fnamemodify(ctx.filename, ":."), "src/main/java/")
+						then
+							return false
+						end
+						require("lint.linters.checkstyle").config_file = config
+						return true
+					end,
+				},
 				selene = {
 					cmd = brew_tool("selene"),
 					condition = function(ctx)
