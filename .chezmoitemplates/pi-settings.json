@@ -188,6 +188,7 @@
   },
   "lastChangelogVersion": "1.4.0",
   "packages": [
+    "npm:@ftrdotdev/pi-inquiry@0.10.0",
     "npm:pi-nvim",
     "npm:pi-autoresearch",
 {{- if eq .machine_type "work" }}
