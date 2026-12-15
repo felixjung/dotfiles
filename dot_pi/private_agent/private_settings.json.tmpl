@@ -1,10 +1,11 @@
 {{- /* Preserve the host's UI state across updates to managed Pi settings. */ -}}
-{{- $output := includeTemplate "pi-settings.json" . -}}
+{{- $settings := includeTemplate "pi-settings.json" . | mustFromJson -}}
+{{- $_ := set $settings "showHardwareCursor" true -}}
+{{- $output := "" -}}
 {{- $path := joinPath .chezmoi.destDir ".pi" "agent" "settings.json" -}}
 {{- if stat $path -}}
   {{- $original := include $path -}}
   {{- $current := $original | mustFromJson -}}
-  {{- $settings := $output | mustFromJson -}}
   {{- range $key := list "lastChangelogVersion" "extensionChangelogVersions" "radiusIntroShown" -}}
     {{- if hasKey $current $key -}}
       {{- $_ := set $settings $key (get $current $key) -}}
@@ -12,8 +13,6 @@
   {{- end -}}
   {{- if deepEqual $settings $current -}}
     {{- $output = $original -}}
-  {{- else -}}
-    {{- $output = printf "%s\n" ($settings | toPrettyJson) -}}
   {{- end -}}
 {{- end -}}
-{{- $output -}}
+{{- $output | default (printf "%s\n" ($settings | toPrettyJson)) -}}
