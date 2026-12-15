@@ -1,3 +1,4 @@
 {{- /* The host's skills, mounted read-only at the same path by pisbx. */ -}}
 {{- $settings := includeTemplate "pi-settings.json" . | fromJson -}}
+{{- $_ := set $settings "showHardwareCursor" true -}}
 {{ set $settings "skills" (list (joinPath .chezmoi.homeDir ".agents" "skills")) | toPrettyJson }}

@@ -85,6 +85,6 @@ function pisbx -d "run pi in a Docker sandbox for a worktree"
     # the repo's pinned toolchains would then not be found.
     # Run pi itself with the kit's Node: a repo's older Node pin must not select
     # pi's runtime. Keep the shims on PATH for pi's project commands.
-    sbx exec --interactive --tty --workdir $worktree $env_args $sandbox \
+    sbx exec --interactive --tty --env PI_HARDWARE_CURSOR=1 --workdir $worktree $env_args $sandbox \
         sh -c '[ -r /etc/sandbox-persistent.sh ] && . /etc/sandbox-persistent.sh; exec /usr/local/bin/node "$(command -v pi)" "$@"' pi $argv[2..]
 end
