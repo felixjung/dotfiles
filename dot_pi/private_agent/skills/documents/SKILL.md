@@ -69,8 +69,9 @@ feature. One decision per ADR.
 ## Review gate
 
 Use the upstream `plannotator-tui` skill and the terminal review instructions.
-Provide the gated Markdown review command and wait for an explicit decision
-before starting the next stage.
+Run the launcher to open the gated Markdown review as soon as the document is
+ready. Post the handoff in the current session after opening the review and
+wait for an explicit decision before starting the next stage.
 
 - **Approved**: accept the reviewed version and update its Status line where
   the template calls for it. Approval notes are guidance.
