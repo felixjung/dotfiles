@@ -131,7 +131,7 @@ return {
 								enable = true,
 								singleQuote = false,
 								bracketSpacing = false,
-								prosewrap = "always",
+								proseWrap = "always",
 								printWidth = 80,
 							},
 							validate = true,
