@@ -202,6 +202,7 @@ return {
 				-- ["yaml"] = { "prettierd", "prettier" },
 
 				["go"] = { "goimports" },
+				["java"] = { "spotless_gradle" },
 
 				["terraform"] = { "terraform_fmt" },
 			},
