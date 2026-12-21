@@ -176,17 +176,19 @@ so these keys replace their usual application behavior (including Ctrl+L).
 The existing Ctrl+A prefix bindings remain available. Neovim mappings remain
 normal-mode only. Outer edges stop and zoom is retained.
 
-Ctrl+Option+H/J/K/L resizes Neovim splits on the requested axis. When the editor
-window fills that axis, smart-splits hands resizing to Rex. Other terminal panes
-resize Rex directly. Each press moves the divider by three terminal cells;
-Neovim count prefixes multiply that amount. Hold the keys to repeat.
+Ctrl+Option+H/J/K/L resizes the Neovim split in the requested direction. At the
+editor edge, the key can move the Rex divider on that side. When that divider
+is absent, an internal Neovim divider can still move in either direction.
+When the focused Neovim split fills the axis, smart-splits delegates directly
+to Rex, just as a shell pane does. Each press moves the divider by three
+terminal cells. Neovim count prefixes multiply that amount.
 
-`smart_splits_resize` finds the source pane's deepest enclosing split on that
-axis and moves its divider left/down/up/right. It converts cells into a layout
-ratio using the source terminal's current grid and rectangle. Focus stays put,
-and each side retains at least one cell of space. Single-pane layers, missing
-dividers, stale source panes and zoomed tabs do not resize. Floating layers can
-resize internal splits; these keys do not move or resize the floating layer itself.
+`smart_splits_resize` prefers the nearest divider on the requested side of the
+source pane. Direct Rex resizing can also move the divider on the opposite side
+when the requested side has no divider. The action converts cells into a layout
+ratio using the source terminal's current grid and rectangle. Focus stays put
+and each side retains at least one cell of space. Stale source panes and zoomed
+tabs skip Rex resizing. Floating layers can resize their internal splits.
 
 `navigation.lua` registers the `smart_splits_focus` and `smart_splits_resize` actions and eight conditional
 bindings when the custom key layer is enabled. The Neovim backend is selected

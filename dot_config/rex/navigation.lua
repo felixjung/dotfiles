@@ -30,8 +30,8 @@ function M.focus(ctx, direction)
   error("Navigation: active tab unavailable", 0)
 end
 
--- Return the source leaf and its deepest enclosing split on this axis.
-local function find_split(node, block_id, axis)
+-- Return the source leaf and the nearest divider on each side of its axis.
+local function find_split(node, block_id, axis, toward_before)
   if not node then
     return nil
   end
@@ -40,10 +40,17 @@ local function find_split(node, block_id, axis)
   end
   local split = node.split
   if split then
-    for _, child in ipairs({ split.before, split.after }) do
-      local leaf, parent = find_split(child, block_id, axis)
+    for index, child in ipairs({ split.before, split.after }) do
+      local leaf, preferred, opposite = find_split(child, block_id, axis, toward_before)
       if leaf then
-        return leaf, parent or (split.direction == axis and node or nil)
+        if split.direction == axis then
+          if (index == 2) == toward_before then
+            preferred = preferred or node
+          else
+            opposite = opposite or node
+          end
+        end
+        return leaf, preferred, opposite
       end
     end
   end
@@ -53,7 +60,7 @@ local function first_block(node)
   return node.block_id or first_block(node.split.before)
 end
 
-function M.resize(ctx, direction, amount)
+function M.resize(ctx, direction, amount, side_only)
   assert(directions[direction], "Resize: invalid direction")
   assert(ctx.session_id and ctx.block_id, "Resize: pane context required")
   assert(
@@ -63,17 +70,23 @@ function M.resize(ctx, direction, amount)
   local view =
     assert(rex.call("session.view", { session_id = ctx.session_id }), "Resize: cannot read layout")
   local horizontal = direction == "left" or direction == "right"
+  local toward_before = direction == "left" or direction == "up"
   local axis, dimension = horizontal and "horizontal" or "vertical", horizontal and 3 or 4
   for _, window in ipairs(view.windows or {}) do
     if window.window_id == view.active_window_id then
-      if window.focused_block_id ~= ctx.block_id or window.zoomed_block_id then
+      if window.focused_block_id ~= ctx.block_id then
         return { handled = true }
       end
+      if window.zoomed_block_id then
+        return { handled = not side_only }
+      end
       for _, layer in ipairs(window.layers or {}) do
-        local leaf, parent = find_split(layer.layout, ctx.block_id, axis)
+        local leaf, preferred, opposite =
+          find_split(layer.layout, ctx.block_id, axis, toward_before)
         if leaf then
+          local parent = preferred or (not side_only and opposite)
           if not parent then
-            return { handled = true }
+            return { handled = not side_only }
           end
           local size = assert(
             rex.call("com.superlogical.terminal.size", {
@@ -88,7 +101,7 @@ function M.resize(ctx, direction, amount)
           local cell = leaf.rect[dimension] / cells / parent.rect[dimension]
           assert(cell > 0 and cell < 0.5, "Resize: split has no room")
           local split = parent.split
-          local sign = (direction == "left" or direction == "up") and -1 or 1
+          local sign = toward_before and -1 or 1
           local ratio = math.max(cell, math.min(1 - cell, split.ratio + sign * amount * cell))
           -- At a size limit, never reverse the requested direction.
           if (ratio - split.ratio) * sign > 0 then
@@ -137,9 +150,9 @@ function M.register()
   rex.action({
     name = "smart_splits_resize",
     title = "Resize from Neovim",
-    args = { direction = "string", amount = "number" },
+    args = { direction = "string", amount = "number", side_only = "boolean?" },
     run = function(ctx, args)
-      return M.resize(ctx, args.direction, args.amount)
+      return M.resize(ctx, args.direction, args.amount, args.side_only)
     end,
   })
   for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do

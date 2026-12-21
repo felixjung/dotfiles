@@ -101,8 +101,9 @@ rex.call = function(method, args)
   end
   error("unexpected " .. method)
 end
-local function expect_resize(direction, ratio, before, after, amount)
-  check(actions.smart_splits_resize(ctx, { direction = direction, amount = amount or 3 }).handled)
+local function expect_resize(direction, ratio, before, after, amount, side_only)
+  local args = { direction = direction, amount = amount or 3, side_only = side_only }
+  check(actions.smart_splits_resize(ctx, args).handled)
   local call = table.remove(resized)
   check(call and math.abs(call.ratio - ratio) < 0.000001)
   check(call.before_block_id == before and call.after_block_id == after)
@@ -148,6 +149,7 @@ layout = split(
   { 0, 0, 1, 1 }
 )
 expect_resize("right", 0.515, "b", "c")
+expect_resize("left", 0.485, "b", "c")
 expect_resize("down", 0.5375, "b", "d")
 expect_resize("up", 0.4625, "b", "d")
 layout = leaf("other", { 0, 0, 1, 1 })
@@ -155,4 +157,46 @@ check(actions.smart_splits_resize(ctx, { direction = "right", amount = 3 }).hand
 layout = leaf("b", { 0, 0, 1, 1 })
 check(actions.smart_splits_resize(ctx, { direction = "right", amount = 3 }).handled)
 check(#resized == 0)
+
+-- A middle pane can resize either of its borders, regardless of split order.
+local left = leaf("left", { 0, 0, 0.25, 1 })
+local middle = leaf("middle", { 0.25, 0, 0.25, 1 })
+local editor = leaf("editor", { 0.5, 0, 0.5, 1 })
+local before = split("horizontal", left, middle, { 0, 0, 0.5, 1 })
+layout = split("horizontal", before, editor, { 0, 0, 1, 1 })
+ctx.block_id, source = "middle", "middle"
+check(bindings["ctrl+alt+l"](ctx))
+local call = table.remove(resized)
+check(call.before_block_id == "left" and call.after_block_id == "editor")
+check(math.abs(call.ratio - 0.5075) < 0.000001)
+expect_resize("left", 0.485, "left", "middle")
+ctx.block_id, source = "editor", "editor"
+expect_resize("left", 0.485, "left", "editor", 3, true)
+check(
+  not actions.smart_splits_resize(ctx, { direction = "right", amount = 3, side_only = true }).handled
+)
+check(#resized == 0)
+expect_resize("right", 0.515, "left", "editor")
+zoom = "editor"
+check(
+  not actions.smart_splits_resize(ctx, { direction = "left", amount = 3, side_only = true }).handled
+)
+check(#resized == 0)
+zoom = nil
+
+local after = split("horizontal", middle, editor, { 0.25, 0, 0.75, 1 })
+after.split.ratio = 1 / 3
+layout = split("horizontal", left, after, { 0, 0, 1, 1 })
+layout.split.ratio = 0.25
+ctx.block_id, source = "middle", "middle"
+expect_resize("left", 0.2425, "left", "middle")
+expect_resize("right", 1 / 3 + 0.01, "middle", "editor")
+
+local top = leaf("top", { 0, 0, 1, 0.25 })
+middle = leaf("middle", { 0, 0.25, 1, 0.25 })
+editor = leaf("editor", { 0, 0.5, 1, 0.5 })
+before = split("vertical", top, middle, { 0, 0, 1, 0.5 })
+layout = split("vertical", before, editor, { 0, 0, 1, 1 })
+expect_resize("up", 0.4625, "top", "middle")
+expect_resize("down", 0.51875, "top", "editor")
 print("resize routing and geometry passed")

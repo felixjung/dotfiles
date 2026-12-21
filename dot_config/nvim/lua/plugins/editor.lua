@@ -12,7 +12,7 @@ return {
 			{
 				"<C-A-h>",
 				function()
-					require("smart-splits").resize_left()
+					require("config.rex_backend").resize_split("left")
 				end,
 				mode = { "n" },
 				desc = "Resize Left",
@@ -20,7 +20,7 @@ return {
 			{
 				"<C-A-l>",
 				function()
-					require("smart-splits").resize_right()
+					require("config.rex_backend").resize_split("right")
 				end,
 				mode = { "n" },
 				desc = "Resize Right",
@@ -28,7 +28,7 @@ return {
 			{
 				"<C-A-j>",
 				function()
-					require("smart-splits").resize_down()
+					require("config.rex_backend").resize_split("down")
 				end,
 				mode = { "n" },
 				desc = "Resize Down",
@@ -36,7 +36,7 @@ return {
 			{
 				"<C-A-k>",
 				function()
-					require("smart-splits").resize_up()
+					require("config.rex_backend").resize_split("up")
 				end,
 				mode = { "n" },
 				desc = "Resize Up",
