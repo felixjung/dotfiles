@@ -63,6 +63,42 @@ No secrets are copied automatically.
 Start Pi in a project and use `/login` and `/mcp login` as needed.
 Work/personal model defaults remain shared; Ollama and voice are omitted.
 
+## Codex Remote on personal hosts
+
+On Linux with `data.profile: remote` and a personal context, chezmoi installs
+the `codex` cask via Linuxbrew, manages the Codex settings and subagent roles,
+and enables and starts `codex-remote.service` as the development user. The
+existing macOS installation is unchanged.
+
+Set `context: personal` under `data` in your local chezmoi config
+(`chezmoi edit-config`) to opt in on a Proxmox guest. Keep
+`machine_type: dev-server` so Proxmox continues to own Docker. If no context
+is set, the existing `machine_type: personal` selects personal behavior.
+Work and unclassified remote hosts do not get Codex provisioning.
+
+Run `chezmoi diff` and check for local Codex changes before
+`chezmoi apply --error-on-conflict`. Do not add `~/.codex` wholesale. ChatGPT
+credentials, iPhone pairing, session state, and locally approved command rules
+remain on the host. For a new host, complete `codex login --device-auth` and
+`codex remote-control pair` yourself. If the pair command reports that the
+service isn't available or enrolled after signing in, run
+`systemctl --user restart codex-remote.service` and retry pairing.
+
+For boot startup without an SSH or Rex login, check lingering with
+`loginctl show-user "$USER" -p Linger`. If needed, enable it once with
+`sudo loginctl enable-linger "$USER"`. The unit starts and stops Codex's own
+daemon; `active (exited)` means the start command succeeded, not that the app
+can reach the host. Use `journalctl --user -u codex-remote.service` for service
+output. If Codex has active work, let it finish and run
+`systemctl --user stop codex-remote.service` before rebooting; the system's
+user manager can cut a slow stop short at shutdown.
+
+After a planned reboot, open an existing project from Codex on your phone and
+run `hostname` before logging in to the server. To opt out on a provisioned
+host, change its context and run `systemctl --user disable --now codex-remote.service`.
+Chezmoi won't install or start Codex on an ineligible host, but switching
+contexts doesn't uninstall existing software or remove local settings.
+
 ## Skills and terminal reviews
 
 After Git authentication, clone the existing skills repository to

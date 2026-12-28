@@ -236,6 +236,10 @@ packages:
       platform: [darwin]
     - name: "codex"
       platform: [darwin]
+    - name: "codex"
+      platform: [linux]
+      profiles: [remote]
+      context: [personal]
     - name: "claude-code"
       platform: [darwin]
     - name: "terminal-browser"

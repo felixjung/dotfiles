@@ -1,0 +1,13 @@
+[Unit]
+Description=Codex Remote Control
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment="PATH=%h/.local/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/home/linuxbrew/.linuxbrew/bin/codex remote-control start
+ExecStop=/home/linuxbrew/.linuxbrew/bin/codex remote-control stop
+TimeoutStopSec=6min
+
+[Install]
+WantedBy=default.target

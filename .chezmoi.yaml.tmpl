@@ -16,6 +16,9 @@ data:
     full_name: {{ $full_name | quote }}
     dev_folder: {{ $dev_folder | quote }}
     machine_type: {{ $machine_type | quote }}
+    {{- with get . "context" }}
+    context: {{ . | quote }}
+    {{- end }}
     profile: {{ $profile | quote }}
     signing_key: {{ $signing_key | quote }}
 

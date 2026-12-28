@@ -15,13 +15,15 @@ REMOTE = {"chezmoi", "mise", "git", "gh", "git-lfs", "lazygit", "delta",
           "lua-language-server", "stylua", "selene", "rumdl", "shellcheck",
           "pkgconf", "docker", "docker-engine", "docker-compose", "docker-buildx"}
 
-def render(path, profile=None, machine="work", system="linux", content=None):
+def render(path, profile=None, machine="work", system="linux", content=None, context=None):
     data = {"machine_type": machine, "email": "test@example.com",
             "full_name": "Test", "dev_folder": "/home/test/Developer",
             "signing_key": "", "chezmoi": {"os": system, "arch": "arm64",
                                          "homeDir": "/home/test"}}
     if profile is not None:
         data["profile"] = profile
+    if context is not None:
+        data["context"] = context
     result = subprocess.run(
         ["chezmoi", "--source", str(ROOT), "--override-data", json.dumps(data),
          "execute-template"], input=content if content is not None else (ROOT / path).read_text(),
@@ -124,6 +126,70 @@ class RemoteProfileTests(unittest.TestCase):
                 self.assertFalse(any(omitted in target for target in targets), omitted)
             self.assertTrue(any("nvim/lua/plugins/java.lua" in target for target in targets))
 
+    def test_codex_install_config_and_service_share_the_personal_remote_scope(self):
+        unit = ".config/systemd/user/codex-remote.service"
+        roles = {f".codex/agents/{role}.toml" for role in
+                 ("default", "explorer", "oracle", "researcher", "reviewer", "worker")}
+        cases = (("remote", "linux", "personal", None, True),
+                 ("remote", "linux", "work", None, False),
+                 ("remote", "linux", "dev-server", None, False),
+                 ("remote", "linux", "dev-server", "personal", True),
+                 ("remote", "linux", "dev-server", "work", False),
+                 ("remote", "linux", "personal", "work", False),
+                 ("full", "linux", "personal", None, False),
+                 ("full", "darwin", "personal", None, False),
+                 ("remote", "darwin", "personal", None, False))
+        hook = ".chezmoiscripts/run_after_30-linux-personal-codex.sh.tmpl"
+        hook_content = (ROOT / hook).read_text() if (ROOT / hook).is_file() else ""
+        with tempfile.TemporaryDirectory() as home:
+            folder = Path(home)
+            log = folder / "systemctl.log"
+            systemctl = folder / "systemctl"
+            systemctl.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$COMMAND_LOG"\n')
+            systemctl.chmod(0o755)
+            for profile, system, machine, context, expected in cases:
+                with self.subTest(profile=profile, system=system, machine=machine, context=context):
+                    data = {"profile": profile, "machine_type": machine,
+                            "chezmoi": {"os": system, "arch": "amd64", "homeDir": home}}
+                    if context is not None:
+                        data["context"] = context
+                    result = subprocess.run(["chezmoi", "--source", str(ROOT),
+                        "--destination", home, "--override-data", json.dumps(data),
+                        "managed", "--include=dirs,files,symlinks"], text=True,
+                        capture_output=True, check=True)
+                    targets = set(result.stdout.splitlines())
+                    self.assertEqual(unit in targets, expected)
+                    self.assertEqual(".config/systemd/user" in targets, expected)
+                    codex_targets = {t for t in targets if t.startswith(".codex/")}
+                    expected_targets = {".codex/AGENTS.md"} if expected or profile == "full" else set()
+                    if expected:
+                        expected_targets |= roles | {".codex/config.toml", ".codex/agents"}
+                    self.assertEqual(codex_targets, expected_targets)
+
+                    bundle = render(".chezmoiscripts/run_onchange_before_linux-install-packages.sh.tmpl",
+                                    profile, machine, system, context=context)
+                    self.assertEqual('cask "codex"' in bundle.splitlines(), expected)
+                    self.assertNotIn('cask "codex-app"', bundle)
+                    if machine == "dev-server":
+                        self.assertNotIn('brew "docker-engine"', bundle)
+
+                    script = render(hook, profile, machine, system, content=hook_content, context=context)
+                    log.write_text("")
+                    subprocess.run(["/bin/bash"], input=script, text=True, check=True,
+                        env=dict(os.environ, PATH=home + ":/usr/bin:/bin", COMMAND_LOG=str(log)))
+                    self.assertEqual(log.read_text().splitlines(),
+                        ["--user enable --now codex-remote.service"] if expected else [])
+
+    def test_codex_config_retains_automatic_approval_and_agent_limits(self):
+        path = ROOT / "dot_codex/private_config.toml"
+        self.assertTrue(path.is_file(), "The personal remote Codex config is missing")
+        config = tomllib.loads(path.read_text())
+        self.assertEqual(config["sandbox_mode"], "workspace-write")
+        self.assertEqual(config["approval_policy"], "on-request")
+        self.assertIn(config["approvals_reviewer"], ("auto_review", "guardian_subagent"))
+        self.assertEqual(config["agents"]["max_concurrent_threads_per_session"], 4)
+        self.assertEqual(config["agents"]["max_depth"], 1)
+
     def test_fish_shell_registration_is_a_complete_line(self):
         script = render(".chezmoiscripts/run_onchange_after_20-linux-remote-services.sh.tmpl", "remote")
         line = next(line for line in script.splitlines() if "| sudo tee -a /etc/shells" in line)
@@ -143,11 +209,15 @@ class RemoteProfileTests(unittest.TestCase):
         for profile, system, valid in (("remote", "linux", True), ("full", "darwin", True),
                                        ("typo", "linux", False), ("remote", "darwin", False)):
             data = {"profile": profile, "signing_key": "", "chezmoi": {"os": system}}
+            if profile == "remote" and system == "linux":
+                data["context"] = "personal"
             result = subprocess.run(command + ["--override-data", json.dumps(data)],
                                     text=True, capture_output=True)
             self.assertEqual(result.returncode == 0, valid, result.stderr)
             if valid:
-                self.assertIn('profile: "' + profile + '"', result.stdout)
+                self.assertIn('    profile: "' + profile + '"', result.stdout.splitlines())
+                if "context" in data:
+                    self.assertIn('    context: "personal"', result.stdout.splitlines())
 
     def test_fresh_fish_path_before_brew_hook(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,0 +1,1 @@
+{{- and (eq .chezmoi.os "linux") (eq (get . "profile" | default "full") "remote") (eq (get . "context" | default (get . "machine_type")) "personal") -}}

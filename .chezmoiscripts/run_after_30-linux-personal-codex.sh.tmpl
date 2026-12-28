@@ -1,0 +1,7 @@
+{{ if eq (includeTemplate "codex-remote-enabled" .) "true" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Enable startup at boot and start now without restarting an active unit.
+systemctl --user enable --now codex-remote.service
+{{ end -}}

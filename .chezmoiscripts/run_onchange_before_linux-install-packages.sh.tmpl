@@ -33,5 +33,11 @@ tap {{ .name | quote }}
 brew {{ .name | quote }}
 {{ end -}}
 {{ end -}}
+{{ $context := get . "context" | default (get . "machine_type") -}}
+{{ range .packages.casks -}}
+{{ if and (has "linux" .platform) (has (get $ "profile" | default "full") (get . "profiles" | default (list "full"))) (or (not (hasKey . "context")) (has $context .context)) -}}
+cask {{ .name | quote }}
+{{ end -}}
+{{ end -}}
 EOF
 {{ end -}}

@@ -1,3 +1,6 @@
+{{ if eq (includeTemplate "codex-remote-enabled" .) "true" -}}
+{{ include ".chezmoitemplates/codex-remote-agents.md" -}}
+{{ else -}}
 # Guidelines
 
 - Never overwrite manual edits I have made unless I explicitly ask you to. If
@@ -5,3 +8,4 @@
   how to proceed.
 
 {{ template "terminal-review.md" . }}
+{{ end -}}

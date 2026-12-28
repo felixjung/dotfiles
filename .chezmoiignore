@@ -1,3 +1,4 @@
+{{ $codexRemote := eq (includeTemplate "codex-remote-enabled" .) "true" -}}
 .zsh_history
 
 # Repository documentation stays in the source tree.
@@ -78,7 +79,9 @@ Library
 .config/zellij
 .config/zsh
 .zshenv
+{{ if not $codexRemote }}
 .codex
+{{ end }}
 .claude
 .pi/agent/extensions/agent-tab-state.ts
 .config/fish/conf.d/op.fish
@@ -99,4 +102,17 @@ Library
 
 {{ if ne (get . "profile" | default "full") "remote" }}
 .config/fish/conf.d/000-remote.fish
+{{ end }}
+
+# Leave authentication, pairing, session state, and approvals on the host.
+.codex/auth.json
+.codex/app-server-daemon
+.codex/sessions
+.codex/rules
+.codex/hooks.json
+
+{{ if not $codexRemote }}
+.codex/config.toml
+.codex/agents
+.config/systemd
 {{ end }}
